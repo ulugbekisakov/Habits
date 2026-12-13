@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitob odati</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="claude:search" content="Kitob oʻqish odatini shakllantiruvchi oddiy ilova. Har kuni oʻqilgan betlarni belgilaysiz, ketma-ket kunlar (zanjir) va haftalik statistikani koʻrasiz, har kirganda yangi qisqa maslahat chiqadi. Reading habit tracker, streak counter, Uzbek language.">
+<style>
+:root{
+  --bg:#EEF2EF; --card:#FFFFFF; --ink:#12302C; --mute:#5C7470; --line:#D5DFDA;
+  --accent:#12403C; --accent-ink:#FFFFFF; --ribbon:#D9951B; --soft:#DDE8E3;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1917; --card:#16251F; --ink:#E6F0EC; --mute:#8FA8A1; --line:#26382F;
+    --accent:#6FD0BE; --accent-ink:#08201B; --ribbon:#F0B43A; --soft:#1E3129; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1917; --card:#16251F; --ink:#E6F0EC; --mute:#8FA8A1; --line:#26382F;
+  --accent:#6FD0BE; --accent-ink:#08201B; --ribbon:#F0B43A; --soft:#1E3129; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:460px;margin:0 auto;padding:20px 18px 96px}
+h1{font:700 26px/1.2 Georgia,"Times New Roman",serif;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 18px}
+.tip{background:var(--soft);border-left:5px solid var(--ribbon);border-radius:4px 14px 14px 4px;padding:14px 16px;margin-bottom:16px;font:italic 17px/1.5 Georgia,serif}
+.tip small{display:block;margin-top:8px;font:13px/1.3 -apple-system,sans-serif;font-style:normal;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.big{display:flex;align-items:baseline;gap:8px}
+.big b{font:700 56px/1 Georgia,serif}
+.big span{color:var(--mute)}
+.track{position:relative;height:14px;background:var(--soft);border-radius:7px;margin:14px 0 4px;overflow:hidden}
+.fill{height:100%;background:var(--accent);border-radius:7px;transition:width .35s ease;width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:600 16px/1.2 -apple-system,"Segoe UI",Roboto,sans-serif;border:0;border-radius:14px;padding:15px 18px;min-height:48px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ribbon);outline-offset:2px}
+button:active{transform:scale(.97)}
+.done{display:none;margin-top:12px;font-weight:600;color:var(--accent)}
+.done.on{display:block}
+label{display:block;color:var(--mute);font-size:14px;margin-bottom:6px}
+input{width:100%;font-family:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.stat b{display:block;font:700 28px/1.1 Georgia,serif}
+.stat span{font-size:13px;color:var(--mute)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px;font-size:12px;color:var(--mute)}
+.bar i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px}
+.bar i.zero{background:var(--line)}
+.bar.today span{color:var(--ink);font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:460px}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:16px 8px}
+nav button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--ribbon)}
+.view{display:none}.view.on{display:block}
+.clock{font:700 64px/1 Georgia,serif;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+select{font-family:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.lbl{color:var(--mute);font-size:14px}
+.lnk{background:none;color:var(--accent);padding:6px 0;min-height:36px;font-size:14px;text-decoration:underline}
+.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.25)}}
+.dot{position:fixed;left:50%;top:40%;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:9}
+button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="today" class="view on">
+    <h1>Bugungi bet</h1>
+    <p class="sub" id="date"></p>
+    <div class="tip"><span id="tipText"></span><small><button class="lnk" id="tipNext">Boshqa maslahat</button></small></div>
+    <div class="card">
+      <div class="big"><b id="pages">0</b><span>/ <span id="goalTxt">10</span> bet</span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="done" id="done">Bugungi maqsad bajarildi. Ofarin!</div>
+      <div class="row">
+        <button id="p1">+1 bet</button>
+        <button id="p5">+5 bet</button>
+        <button id="p10">+10 bet</button>
+        <button class="ghost" id="undo">Bittaga qaytarish</button>
+      </div>
+    </div>
+    <div class="card">
+      <label for="anchor">Qachon va qayerda oʻqiysiz?</label>
+      <input id="anchor" placeholder="Masalan: kechki choydan keyin, divanda">
+      <label for="book" style="margin-top:14px">Hozir oʻqiyotgan kitobingiz</label>
+      <input id="book" placeholder="Kitob nomi">
+      <label for="goal" style="margin-top:14px">Kunlik maqsad (bet)</label>
+      <input id="goal" type="number" min="1" max="200" inputmode="numeric">
+    </div>
+  </div>
+
+  <div id="timer" class="view">
+    <h1>Taymer</h1>
+    <p class="sub">Telefonni chetga qoʻying, kitobni oching.</p>
+    <div class="card">
+      <div class="clock" id="clock">10:00</div>
+      <div class="row">
+        <button class="ghost" id="pm5" aria-pressed="false">5 daqiqa</button>
+        <button class="ghost" id="pm10" aria-pressed="true">10 daqiqa</button>
+        <button class="ghost" id="pm20" aria-pressed="false">20 daqiqa</button>
+        <button class="ghost" id="pm30" aria-pressed="false">30 daqiqa</button>
+      </div>
+      <div class="row">
+        <button id="tStart">Boshlash</button>
+        <button class="ghost" id="tReset">Qayta boshlash</button>
+      </div>
+      <div class="done" id="tDone">Vaqt tugadi! Nechta bet oʻqidingiz?
+        <div class="row"><button id="q5">+5</button><button id="q10">+10</button><button id="q20">+20</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Fon tovushi</div>
+      <div class="row">
+        <button class="ghost" id="sRain" aria-pressed="false">Yomgʻir</button>
+        <button class="ghost" id="sFire" aria-pressed="false">Olov</button>
+        <button class="ghost" id="sSea" aria-pressed="false">Dengiz</button>
+        <button class="ghost" id="sHz" aria-pressed="false">Hz tovush</button>
+      </div>
+      <div class="row">
+        <select id="hz" aria-label="Hz tovush chastotasi">
+          <option value="100">100 Hz</option>
+          <option value="174">174 Hz</option>
+          <option value="432" selected>432 Hz</option>
+          <option value="528">528 Hz</option>
+        </select>
+      </div>
+      <label for="vol" style="margin-top:14px">Ovoz balandligi</label>
+      <input id="vol" type="range" min="0" max="100" value="50">
+    </div>
+  </div>
+
+  <div id="stats" class="view">
+    <h1>Statistika</h1>
+    <p class="sub">Oxirgi 7 kun</p>
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b><span>zanjir (kun)</span></div>
+      <div class="stat"><b id="sBest">0</b><span>eng uzun zanjir</span></div>
+      <div class="stat"><b id="sTotal">0</b><span>jami bet</span></div>
+      <div class="stat"><b id="sMin">0</b><span>jami daqiqa (taymer)</span></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="bars" id="bars"></div></div>
+    <p class="sub">Kun hisoblanishi uchun kamida 1 bet oʻqish kifoya. Muhimi — zanjirni uzmaslik.</p>
+    <div class="card"><div class="lbl">Zaxira nusxa</div>
+      <p class="sub" style="margin:6px 0 10px">Brauzer tozalansa, maʼlumot yoʻqolishi mumkin. Vaqti-vaqti bilan nusxa olib, oʻzingizga saqlab qoʻying.</p>
+      <textarea id="bk" rows="3" aria-label="Zaxira matni" style="width:100%;font-size:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px"></textarea>
+      <div class="row"><button class="ghost" id="bkCopy">Nusxa olish</button><button class="ghost" id="bkLoad">Tiklash</button></div>
+    </div>
+  </div>
+</div>
+
+<nav><div role="tablist">
+  <button role="tab" id="t1" aria-selected="true">Bugun</button>
+  <button role="tab" id="t3" aria-selected="false">Taymer</button>
+  <button role="tab" id="t2" aria-selected="false">Statistika</button>
+</div></nav>
+
+<script>
+const TIPS=[
+"Kichik qadam har kuni takrorlansa, bir yildan keyin katta farq beradi.",
+"Kitobni koʻz oldingizga qoʻying: yostiq yonida yoki stol ustida.",
+"Boshlash qiyin boʻlsa, oʻzingizga ayting: faqat bir bet oʻqiyman.",
+"Oʻqishni tayyor odatingizga bogʻlang: choydan keyin, yotishdan oldin.",
+"Bir kunni oʻtkazib yuborish xato emas. Ikkinchi kunni oʻtkazmang.",
+"Telefonni boshqa xonada qoldirsangiz, oʻqish osonlashadi.",
+"Maqsadingiz kitob tugatish emas, oʻqiydigan odam boʻlishdir.",
+"Zerikarli kitobni tashlab yuborishga haqqingiz bor. Yangisini tanlang.",
+"Vaqt topilmaydi, vaqt ajratiladi. Kuniga 10 daqiqa ham yetarli.",
+"Har kuni belgi qoʻyish ham oʻzi rag‘bat beradi. Zanjirni koʻring.",
+"Oʻqiganingizdan bitta fikrni yozib qoʻyish xotirada yaxshi qoladi.",
+"Natijaga emas, jarayonga eʼtibor bering: bugun oʻqidimmi?"
+];
+TIPS.push(
+`Boshlash eng qiyin qism. Kitobni ochdingizmi, ishning yarmi bajarilgan.`,
+`Kuniga 10 bet yiliga taxminan 3600 bet boʻlib, 12 ta kitobga yaqin chiqadi.`,
+`Kitobni tugatishga shoshilmang. Har kuni oz-ozdan yursangiz, baribir yetasiz.`,
+`Bir joyda oʻqing: miya shu joyni oʻqish bilan bogʻlab oladi.`,
+`Yoqqan jumlani belgilab qoʻying, keyin qaytib oʻqish quvonch beradi.`,
+`Ertalab oʻqimoqchi boʻlsangiz, kitobni kechqurun choy yoniga qoʻyib qoʻying.`,
+`Bugun charchagan boʻlsangiz, bitta bet oʻqing. Zanjir uzilmasin.`,
+`Tarmoqni ochishdan oldin kitobni qoʻlingizga oling.`,
+`Oʻqiganingizni birovga aytib bering. Shunda yaxshiroq esda qoladi.`,
+`Birinchi kitobni oʻzingizga qiziq mavzudan tanlang, hamma oʻqiyotganidan emas.`,
+`Uxlashdan oldin ekran oʻrniga kitob: kunni tinch yakunlashning yaxshi usuli.`,
+`Mukammal vaqtni kutmang. Hozirgi 5 daqiqa ham hisobga kiradi.`,
+`Reja buzilsa, kechagini oʻylamang. Bugundan davom eting.`,
+`Bildirishnomalarni oʻqish vaqtida oʻchirib qoʻying.`,
+`Kitob yoqmadimi? Boshqasiga oʻting. Bu yutqazish emas, tanlash.`,
+`Qulay joy toping: yumshoq oʻrindiq, yaxshi yorugʻlik, yoningizda choy.`,
+`Kitobni yoningizda olib yuring: navbatda yoki yoʻlda 5 bet oʻqiladi.`,
+`Har kuni belgi qoʻyish ham mukofot. Zanjiringiz uzayganini koʻring.`,
+`Katta oʻzgarish bir kunda boʻlmaydi, lekin har kuni boshlanadi.`,
+`Oʻqiganingizdan bitta fikrni bugun amalda sinab koʻring.`,
+`Bugun oʻqisangiz, ertaga oʻqish osonroq boʻladi.`
+);
+const K="kitob_odati_v1";
+const $=id=>document.getElementById(id);
+const W=window.Telegram&&window.Telegram.WebApp;
+const tg=W&&W.initData?W:null;
+let CS=null,cst=null;
+function hap(t){try{if(!tg)return;t==="ok"?tg.HapticFeedback.notificationOccurred("success"):tg.HapticFeedback.impactOccurred("light")}catch(e){}}
+function tgTheme(){
+  if(!tg)return;
+  document.documentElement.setAttribute("data-theme",tg.colorScheme==="dark"?"dark":"light");
+  const bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  try{tg.setHeaderColor(bg)}catch(e){}
+  try{tg.setBackgroundColor(bg)}catch(e){}
+  try{tg.setBottomBarColor(getComputedStyle(document.documentElement).getPropertyValue("--card").trim())}catch(e){}
+}
+if(tg){try{tg.ready();tg.expand();tgTheme();tg.onEvent("themeChanged",tgTheme)}catch(e){}}
+let S={goal:10,anchor:"",log:{}};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}cloudSaveSoon()}
+function key(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+const today=()=>key(new Date());
+function dayOffset(n){const d=new Date();d.setDate(d.getDate()-n);return d}
+function streaks(){
+  let cur=0,i=(S.log[today()]||0)>0?0:1;
+  while((S.log[key(dayOffset(i))]||0)>0){cur++;i++}
+  const ks=Object.keys(S.log).filter(k=>S.log[k]>0).sort();
+  let best=0,run=0,prev=null;
+  ks.forEach(k=>{const d=new Date(k+"T00:00:00");
+    run=(prev&&Math.round((d-prev)/864e5)===1)?run+1:1;best=Math.max(best,run);prev=d});
+  return {cur,best:Math.max(best,cur)};
+}
+function burst(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const cols=["#D9951B","#6FD0BE","#12403C","#E5604D"];
+  for(let i=0;i<18;i++){const e=document.createElement("i");e.className="dot";e.style.background=cols[i%4];document.body.appendChild(e);
+    const a=Math.random()*6.28,d=80+Math.random()*120;
+    e.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.4)`,opacity:0}],{duration:700+Math.random()*400,easing:"ease-out"}).onfinish=()=>e.remove()}
+}
+function beep(){
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();
+    [0,.25,.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=660+t*400;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.18)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}
+}
+function add(n){
+  const k=today(),before=S.log[k]||0,g=Math.max(1,S.goal|0);
+  S.log[k]=Math.max(0,before+n);save();render();
+  if(n>0){const el=$("pages");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+    hap("l");if(before<g&&S.log[k]>=g){burst();beep();hap("ok")}}
+}
+function render(){
+  const n=S.log[today()]||0,g=Math.max(1,S.goal|0);
+  $("pages").textContent=n;$("goalTxt").textContent=g;
+  $("fill").style.width=Math.min(100,n/g*100)+"%";
+  $("done").classList.toggle("on",n>=g);
+  const st=streaks();
+  $("sStreak").textContent=st.cur;$("sBest").textContent=st.best;
+  $("sTotal").textContent=Object.values(S.log).reduce((a,b)=>a+b,0);
+  $("sMin").textContent=Math.round(Object.values(S.mins||{}).reduce((a,b)=>a+b,0));
+  const days=["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"];
+  const vals=[...Array(7)].map((_,i)=>{const d=dayOffset(6-i);return{l:days[d.getDay()],v:S.log[key(d)]||0,t:i===6}});
+  const mx=Math.max(1,...vals.map(x=>x.v));
+  $("bars").innerHTML=vals.map(x=>`<div class="bar${x.t?" today":""}"><span>${x.v}</span><i class="${x.v?"":"zero"}" style="height:${x.v/mx*80}%"></i><span>${x.l}</span></div>`).join("");
+}
+const MON=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const WD=["yakshanba","dushanba","seshanba","chorshanba","payshanba","juma","shanba"];
+function setDate(){const d=new Date();$("date").textContent=WD[d.getDay()]+", "+d.getDate()+" "+MON[d.getMonth()]+(S.book?". Kitob: "+S.book:"")}
+setDate();
+function newTip(){let i;do{i=Math.floor(Math.random()*TIPS.length)}while(i===S.tip&&TIPS.length>1);S.tip=i;save();$("tipText").textContent=TIPS[i]}
+newTip();$("tipNext").onclick=newTip;
+$("p1").onclick=()=>add(1);$("p5").onclick=()=>add(5);$("p10").onclick=()=>add(10);$("undo").onclick=()=>add(-1);
+$("anchor").value=S.anchor||"";$("goal").value=S.goal;
+$("anchor").oninput=e=>{S.anchor=e.target.value;save()};
+$("goal").oninput=e=>{S.goal=Math.min(200,Math.max(1,parseInt(e.target.value)||1));save();render()};
+function tab(on){
+  $("today").classList.toggle("on",on===1);$("stats").classList.toggle("on",on===2);$("timer").classList.toggle("on",on===3);
+  $("t1").setAttribute("aria-selected",on===1);$("t2").setAttribute("aria-selected",on===2);$("t3").setAttribute("aria-selected",on===3);scrollTo(0,0);
+}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+
+const T={total:600,left:600,end:0,run:false,iv:null};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function showClock(){$("clock").textContent=fmt(T.left);$("tStart").textContent=T.run?"Pauza":(T.left<T.total?"Davom etish":"Boshlash")}
+function setPreset(m){
+  if(T.run)return;
+  T.total=T.left=m*60;$("tDone").classList.remove("on");
+  [5,10,20,30].forEach(x=>$("pm"+x).setAttribute("aria-pressed",x===m));showClock();
+}
+function tick(){
+  T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));
+  if(T.left===0){
+    clearInterval(T.iv);T.run=false;T.left=T.total;
+    $("tDone").classList.add("on");stopSound();releaseLock();burst();beep();hap("ok");
+    S.mins=S.mins||{};S.mins[today()]=(S.mins[today()]||0)+T.total/60;save();render();
+  }
+  showClock();
+}
+$("tStart").onclick=()=>{
+  if(T.run){clearInterval(T.iv);T.run=false;releaseLock();showClock();return}
+  $("tDone").classList.remove("on");
+  T.end=Date.now()+T.left*1000;T.run=true;T.iv=setInterval(tick,250);keepAwake();showClock();
+};
+$("tReset").onclick=()=>{clearInterval(T.iv);T.run=false;releaseLock();T.left=T.total;$("tDone").classList.remove("on");showClock()};
+$("pm5").onclick=()=>setPreset(5);$("pm10").onclick=()=>setPreset(10);$("pm20").onclick=()=>setPreset(20);$("pm30").onclick=()=>setPreset(30);
+
+let AC=null,master=null,cur=null,nodes=[],ft=null,hzOsc=null;
+const SID={rain:"sRain",fire:"sFire",sea:"sSea",hz:"sHz"};
+function ctx(){
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=$("vol").value/100;master.connect(AC.destination)}
+  if(AC.state==="suspended")AC.resume();
+  return AC;
+}
+function keep(n){nodes.push(n);return n}
+function noise(type){
+  const c=ctx(),len=c.sampleRate*3,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;if(type==="brown"){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w}
+  const s=keep(c.createBufferSource());s.buffer=b;s.loop=true;s.start();return s;
+}
+function filt(type,f){const n=keep(ctx().createBiquadFilter());n.type=type;n.frequency.value=f;return n}
+function gain(v){const g=keep(ctx().createGain());g.gain.value=v;return g}
+function lfo(freq,depth,target){const o=keep(ctx().createOscillator());o.frequency.value=freq;const g=gain(depth);o.connect(g);g.connect(target);o.start()}
+function crackle(){
+  if(cur!=="fire")return;
+  const c=ctx(),s=c.createBufferSource(),b=c.createBuffer(1,Math.floor(c.sampleRate*.08),c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  s.buffer=b;const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=1500;
+  const g=c.createGain();g.gain.setValueAtTime(.15+Math.random()*.6,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.07);
+  s.connect(hp);hp.connect(g);g.connect(master);s.start();
+  ft=setTimeout(crackle,60+Math.random()*450);
+}
+function stopSound(){
+  nodes.forEach(n=>{try{n.stop&&n.stop()}catch(e){}try{n.disconnect()}catch(e){}});
+  nodes=[];clearTimeout(ft);cur=null;hzOsc=null;
+  Object.values(SID).forEach(id=>$(id).setAttribute("aria-pressed","false"));
+}
+function playSound(kind){
+  const same=cur===kind;stopSound();if(same)return;
+  ctx();cur=kind;$(SID[kind]).setAttribute("aria-pressed","true");
+  if(kind==="rain"){const s=noise("white"),hp=filt("highpass",700),lp=filt("lowpass",9000),g=gain(.35);s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master)}
+  if(kind==="fire"){const s=noise("brown"),lp=filt("lowpass",450),g=gain(1.2);s.connect(lp);lp.connect(g);g.connect(master);ft=setTimeout(crackle,200)}
+  if(kind==="sea"){const s=noise("brown"),lp=filt("lowpass",500),g=gain(.8);s.connect(lp);lp.connect(g);g.connect(master);lfo(.1,350,lp.frequency);lfo(.1,.35,g.gain)}
+  if(kind==="hz"){hzOsc=keep(ctx().createOscillator());hzOsc.type="sine";hzOsc.frequency.value=+$("hz").value;const g=gain(.3);hzOsc.connect(g);g.connect(master);hzOsc.start()}
+}
+$("sRain").onclick=()=>playSound("rain");$("sFire").onclick=()=>playSound("fire");
+$("sSea").onclick=()=>playSound("sea");$("sHz").onclick=()=>playSound("hz");
+$("hz").onchange=e=>{if(hzOsc)hzOsc.frequency.value=+e.target.value};
+$("vol").oninput=e=>{if(master)master.gain.value=e.target.value/100};
+
+let WL=null;
+async function keepAwake(){try{WL=await navigator.wakeLock.request("screen")}catch(e){}}
+function releaseLock(){try{WL&&WL.release()}catch(e){}WL=null}
+$("q5").onclick=()=>add(5);$("q10").onclick=()=>add(10);$("q20").onclick=()=>add(20);
+$("book").value=S.book||"";
+$("book").oninput=e=>{S.book=e.target.value;save();setDate()};
+$("bkCopy").onclick=async()=>{const t=JSON.stringify(S);$("bk").value=t;try{await navigator.clipboard.writeText(t)}catch(e){$("bk").select()}};
+$("bkLoad").onclick=()=>{
+  try{const o=JSON.parse($("bk").value);if(!o||typeof o.log!=="object")throw 0;
+    S=Object.assign({goal:10,anchor:"",log:{}},o);save();
+    $("anchor").value=S.anchor||"";$("goal").value=S.goal;$("book").value=S.book||"";setDate();render();$("bk").value="Tiklandi.";
+  }catch(e){$("bk").value="Matn notoʻgʻri. Zaxira nusxani shu yerga qoʻying."}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){setDate();render()}});
+showClock();
+render();
+
+CS=tg&&tg.CloudStorage&&tg.isVersionAtLeast&&tg.isVersionAtLeast("6.9")?tg.CloudStorage:null;
+function cloudSaveSoon(){if(!CS)return;clearTimeout(cst);cst=setTimeout(cloudSave,800)}
+function cloudSave(){
+  try{
+    CS.setItem("s",JSON.stringify({goal:S.goal,anchor:S.anchor,book:S.book||""}));
+    const ym=today().slice(0,7),m={};
+    Object.keys(S.log).filter(k=>k.startsWith(ym)).forEach(k=>{m[k.slice(8)]=[S.log[k],Math.round((S.mins&&S.mins[k])||0)]});
+    CS.setItem("m_"+ym,JSON.stringify(m));
+  }catch(e){}
+}
+function cloudLoad(){
+  if(!CS)return;
+  try{CS.getKeys((e,keys)=>{
+    if(e||!keys||!keys.length){cloudSave();return}
+    CS.getItems(keys,(e2,v)=>{
+      if(e2||!v)return;
+      try{
+        if(v.s){const o=JSON.parse(v.s);S.goal=o.goal||S.goal;S.anchor=o.anchor||S.anchor;S.book=o.book||S.book}
+        S.mins=S.mins||{};
+        keys.filter(k=>k.startsWith("m_")).forEach(k=>{
+          const ym=k.slice(2),m=JSON.parse(v[k]||"{}");
+          Object.keys(m).forEach(d=>{const key=ym+"-"+d;S.log[key]=Math.max(S.log[key]||0,m[d][0]);S.mins[key]=Math.max(S.mins[key]||0,m[d][1])});
+        });
+        try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}
+        $("anchor").value=S.anchor||"";$("goal").value=S.goal;$("book").value=S.book||"";setDate();render();
+      }catch(x){}
+    });
+  })}catch(e){}
+}
+cloudLoad();
+</script>
+</body>
+</html>
